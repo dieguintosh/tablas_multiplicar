@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego de Tablas de Multiplicar</title>
+    <style>
+        /* ESTILO (CSS) - Para que se vea bonito */
+        body {
+            font-family: 'Comic Sans MS', 'Arial', sans-serif;
+            background-color: #f0f8ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .game-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            border: 4px solid #4CAF50;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #2E8B57;
+            margin-bottom: 20px;
+        }
+
+        .problem {
+            font-size: 48px;
+            color: #333;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        input[type="number"] {
+            font-size: 24px;
+            padding: 10px;
+            width: 100px;
+            text-align: center;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            outline: none;
+        }
+
+        input[type="number"]:focus {
+            border-color: #4CAF50;
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        .message {
+            margin-top: 20px;
+            font-size: 20px;
+            height: 30px; /* Para mantener el espacio fijo */
+        }
+
+        .correct { color: green; font-weight: bold; }
+        .incorrect { color: red; font-weight: bold; }
+
+        .score-board {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #555;
+            background: #e8f5e9;
+            padding: 10px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>✖️ ¡A Multiplicar! ✖️</h1>
+        
+        <div class="score-board">
+            Puntos: <span id="puntos">0</span>
+        </div>
+
+        <div class="problem" id="pregunta">
+            <!-- Aquí aparecerá la operación, ej: 5 x 4 -->
+        </div>
+
+        <input type="number" id="respuestaUsuario" placeholder="?" autocomplete="off">
+        <br>
+        <button onclick="verificarRespuesta()">¡Comprobar!</button>
+
+        <div class="message" id="mensaje"></div>
+    </div>
+
+    <script>
+        /* LÓGICA (JAVASCRIPT) - El cerebro del juego */
+        
+        let numero1, numero2, respuestaCorrecta;
+        let puntos = 0;
+
+        // Función para generar una nueva multiplicación
+        function nuevaPregunta() {
+            // Generamos números aleatorios entre 1 y 12 (nivel 4º primaria)
+            numero1 = Math.floor(Math.random() * 12) + 1;
+            numero2 = Math.floor(Math.random() * 10) + 1; // Tablas hasta el 10 u 11
+            
+            respuestaCorrecta = numero1 * numero2;
+
+            // Mostramos la pregunta en pantalla
+            document.getElementById('pregunta').innerText = `${numero1} × ${numero2} = ?`;
+            
+            // Limpiamos el input y el mensaje anterior
+            document.getElementById('respuestaUsuario').value = '';
+            document.getElementById('mensaje').innerText = '';
+            document.getElementById('respuestaUsuario').focus();
+        }
+
+        // Función para verificar si el niño acertó
+        function verificarRespuesta() {
+            // Obtenemos el valor que escribió el usuario
+            let respuestaNiño = parseInt(document.getElementById('respuestaUsuario').value);
+            let cajaMensaje = document.getElementById('mensaje');
+
+            if (isNaN(respuestaNiño)) {
+                cajaMensaje.innerText = "⚠️ Escribe un número primero.";
+                cajaMensaje.className = "message incorrect";
+                return;
+            }
+
+            if (respuestaNiño === respuestaCorrecta) {
+                // Si acierta
+                cajaMensaje.innerText = "¡Muy bien! 🎉";
+                cajaMensaje.className = "message correct";
+                puntos += 10; // Sumamos 10 puntos
+                document.getElementById('puntos').innerText = puntos;
+                
+                // Esperamos 1 segundo y medio antes de poner la siguiente pregunta
+                setTimeout(nuevaPregunta, 1500);
+            } else {
+                // Si falla
+                cajaMensaje.innerText = "¡Uy! Inténtalo de nuevo. 😅";
+                cajaMensaje.className = "message incorrect";
+                // No sumamos puntos, pero tampoco restamos para no desanimar
+            }
+        }
+
+        // Permitir responder presionando la tecla "Enter"
+        document.getElementById("respuestaUsuario").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                verificarRespuesta();
+            }
+        });
+
+        // Iniciamos el juego al cargar la página
+        nuevaPregunta();
+
+    </script>
+</body>
+</html>
